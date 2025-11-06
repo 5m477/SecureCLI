@@ -1,0 +1,504 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: securecli
+  labels:
+    app: securecli
+    version: v1.0.0
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: securecli
+  template:
+    metadata:
+      labels:
+        app: securecli
+        version: v1.0.0
+    spec:
+      serviceAccountName: securecli
+      containers:
+      - name: securecli
+        image: securecli/securecli:1.0.0
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        - name: SECURECLI_ENV
+          value: "production"
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: securecli-secrets
+              key: openai-api-key
+        - name: GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: securecli-secrets
+              key: github-token
+              optional: true
+        - name: CHROMA_HOST
+          value: "securecli-chroma-service"
+        - name: REDIS_URL
+          value: "redis://securecli-redis-service:6379"
+        - name: SECURECLI_LOG_LEVEL
+          value: "INFO"
+        - name: SECURECLI_MAX_WORKERS
+          value: "4"
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "1000m"
+          limits:
+            memory: "4Gi"
+            cpu: "2000m"
+        livenessProbe:
+          exec:
+            command:
+            - /app/healthcheck.sh
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          exec:
+            command:
+            - /app/healthcheck.sh
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        volumeMounts:
+        - name: workspaces
+          mountPath: /app/workspaces
+        - name: output
+          mountPath: /app/output
+        - name: logs
+          mountPath: /app/logs
+        - name: data
+          mountPath: /app/data
+        - name: repos
+          mountPath: /app/repos
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop:
+            - ALL
+      volumes:
+      - name: workspaces
+        persistentVolumeClaim:
+          claimName: securecli-workspaces-pvc
+      - name: output
+        persistentVolumeClaim:
+          claimName: securecli-output-pvc
+      - name: logs
+        persistentVolumeClaim:
+          claimName: securecli-logs-pvc
+      - name: data
+        persistentVolumeClaim:
+          claimName: securecli-data-pvc
+      - name: repos
+        persistentVolumeClaim:
+          claimName: securecli-repos-pvc
+      nodeSelector:
+        kubernetes.io/os: linux
+      tolerations:
+      - key: "app"
+        operator: "Equal"
+        value: "securecli"
+        effect: "NoSchedule"
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - securecli
+              topologyKey: kubernetes.io/hostname
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: securecli-service
+  labels:
+    app: securecli
+spec:
+  selector:
+    app: securecli
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+      name: http
+  type: LoadBalancer
+  sessionAffinity: ClientIP
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: securecli-chroma
+  labels:
+    app: securecli-chroma
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: securecli-chroma
+  template:
+    metadata:
+      labels:
+        app: securecli-chroma
+    spec:
+      containers:
+      - name: chroma
+        image: chromadb/chroma:0.4.22
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        - name: CHROMA_DB_IMPL
+          value: "clickhouse"
+        - name: CHROMA_HOST
+          value: "0.0.0.0"
+        - name: CHROMA_PORT
+          value: "8000"
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /api/v1/heartbeat
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /api/v1/heartbeat
+            port: 8000
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        volumeMounts:
+        - name: chroma-data
+          mountPath: /chroma/data
+      volumes:
+      - name: chroma-data
+        persistentVolumeClaim:
+          claimName: securecli-chroma-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: securecli-chroma-service
+  labels:
+    app: securecli-chroma
+spec:
+  selector:
+    app: securecli-chroma
+  ports:
+    - protocol: TCP
+      port: 8000
+      targetPort: 8000
+      name: http
+  type: ClusterIP
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: securecli-redis
+  labels:
+    app: securecli-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: securecli-redis
+  template:
+    metadata:
+      labels:
+        app: securecli-redis
+    spec:
+      containers:
+      - name: redis
+        image: redis:7-alpine
+        ports:
+        - containerPort: 6379
+          name: redis
+        command:
+        - redis-server
+        - --appendonly
+        - "yes"
+        - --maxmemory
+        - "512mb"
+        - --maxmemory-policy
+        - "allkeys-lru"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          exec:
+            command:
+            - redis-cli
+            - ping
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          exec:
+            command:
+            - redis-cli
+            - ping
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        volumeMounts:
+        - name: redis-data
+          mountPath: /data
+      volumes:
+      - name: redis-data
+        persistentVolumeClaim:
+          claimName: securecli-redis-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: securecli-redis-service
+  labels:
+    app: securecli-redis
+spec:
+  selector:
+    app: securecli-redis
+  ports:
+    - protocol: TCP
+      port: 6379
+      targetPort: 6379
+      name: redis
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: securecli
+  labels:
+    app: securecli
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: securecli
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services", "endpoints"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["apps"]
+  resources: ["deployments", "replicasets"]
+  verbs: ["get", "list", "watch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: securecli
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: securecli
+subjects:
+- kind: ServiceAccount
+  name: securecli
+  namespace: default
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: securecli-workspaces-pvc
+  labels:
+    app: securecli
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: fast
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: securecli-output-pvc
+  labels:
+    app: securecli
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: fast
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: securecli-logs-pvc
+  labels:
+    app: securecli
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  storageClassName: fast
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: securecli-data-pvc
+  labels:
+    app: securecli
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: fast
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: securecli-repos-pvc
+  labels:
+    app: securecli
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+  storageClassName: fast
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: securecli-chroma-pvc
+  labels:
+    app: securecli-chroma
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: fast
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: securecli-redis-pvc
+  labels:
+    app: securecli-redis
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: fast
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: securecli-ingress
+  labels:
+    app: securecli
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+spec:
+  tls:
+  - hosts:
+    - securecli.yourdomain.com
+    secretName: securecli-tls
+  rules:
+  - host: securecli.yourdomain.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: securecli-service
+            port:
+              number: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: securecli-pdb
+  labels:
+    app: securecli
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: securecli
+
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: securecli-hpa
+  labels:
+    app: securecli
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: securecli
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80

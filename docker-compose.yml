@@ -1,0 +1,224 @@
+# ==============================================================================
+# SecureCLI Docker Compose Configuration
+# Unified configuration for development, production, and CI/CD environments
+# ==============================================================================
+#
+# Usage:
+#   Development:  docker-compose --profile dev up
+#   Production:   docker-compose --profile prod up
+#   CI/CD:        docker-compose --profile ci up
+#   Basic:        docker-compose up (no profile, just app + dependencies)
+#
+# ==============================================================================
+
+# ==============================================================================
+# Services
+# ==============================================================================
+services:
+
+  # ============================================================================
+  # Main Application - Production Mode
+  # ============================================================================
+  securecli:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: securecli
+    environment:
+      - SECURECLI_ENV=${SECURECLI_ENV:-production}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - SECURECLI_CONFIG_PATH=/app/config.yml
+      - CHROMA_HOST=chroma
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      - ./workspaces:/app/workspaces
+      - ./output:/app/output
+      - ./logs:/app/logs
+      - ./config.default.yml:/app/config.yml:ro
+    networks:
+      - securecli-network
+    depends_on:
+      chroma:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "./healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    profiles:
+      - prod
+
+  # ============================================================================
+  # Development Environment
+  # ============================================================================
+  securecli-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: securecli-dev
+    environment:
+      - SECURECLI_ENV=development
+      - SECURECLI_DEBUG=true
+      - SECURECLI_LOG_LEVEL=DEBUG
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    volumes:
+      - .:/app:rw
+      - /app/src/securecli.egg-info
+      - ./workspaces:/app/workspaces
+      - ./output:/app/output
+      - ./logs:/app/logs
+    networks:
+      - securecli-network
+    depends_on:
+      - chroma
+      - redis
+    stdin_open: true
+    tty: true
+    profiles:
+      - dev
+
+  # ============================================================================
+  # CI/CD Testing Environment
+  # ============================================================================
+  securecli-ci:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: ci
+    container_name: securecli-ci
+    environment:
+      - CI=true
+      - SECURECLI_ENV=test
+      - OPENAI_API_KEY=${TEST_OPENAI_API_KEY:-${OPENAI_API_KEY}}
+    volumes:
+      - ./htmlcov:/app/htmlcov
+      - ./coverage.xml:/app/coverage.xml
+    networks:
+      - securecli-network
+    profiles:
+      - ci
+
+  # ============================================================================
+  # Chroma Vector Database
+  # ============================================================================
+  chroma:
+    image: ghcr.io/chroma-core/chroma:latest
+    container_name: securecli-chroma
+    environment:
+      - CHROMA_HOST=0.0.0.0
+      - CHROMA_PORT=8000
+      - PERSIST_DIRECTORY=/chroma/data
+      - ANONYMIZED_TELEMETRY=False
+    volumes:
+      - chroma_data:/chroma/data
+    ports:
+      - "8000:8000"
+    networks:
+      - securecli-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/heartbeat"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # ============================================================================
+  # Redis Cache
+  # ============================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: securecli-redis
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - securecli-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # ============================================================================
+  # Prometheus Monitoring (Production Only)
+  # ============================================================================
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: securecli-prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+    volumes:
+      - ./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - securecli-network
+    restart: unless-stopped
+    profiles:
+      - prod
+      - monitoring
+
+  # ============================================================================
+  # Grafana Dashboard (Production Only)
+  # ============================================================================
+  grafana:
+    image: grafana/grafana:latest
+    container_name: securecli-grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_INSTALL_PLUGINS=grafana-piechart-panel
+      - GF_SERVER_ROOT_URL=http://localhost:3000
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./deploy/monitoring/grafana:/etc/grafana/provisioning:ro
+    ports:
+      - "3000:3000"
+    networks:
+      - securecli-network
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    profiles:
+      - prod
+      - monitoring
+
+# ==============================================================================
+# Networks
+# ==============================================================================
+networks:
+  securecli-network:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.20.0.0/16
+          gateway: 172.20.0.1
+
+# ==============================================================================
+# Volumes
+# ==============================================================================
+volumes:
+  chroma_data:
+    driver: local
+  redis_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
