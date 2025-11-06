@@ -1805,14 +1805,12 @@ grep "Analysis completed" ~/.securecli/logs/securecli.log
 - **GitHub Issues**: Bug reports and feature requests
 - **GitHub Discussions**: Community support and Q&A
 - **Documentation**: Comprehensive guides and API reference
-- **Email Support**: security@securecli.com
+- **Email Support**: 5m477code@gmail.com
 
 ## Additional Resources
 
-- [GitHub Repository](https://github.com/your-org/SecureCLI)
-- [Security Best Practices](./docs/security-best-practices.md)
-- [API Documentation](./docs/api.md)
-- [Contributing Guide](./docs/contributing.md)
+- [GitHub Repository](https://github.com/5m477/SecureCLI)
+
 
 ---
 
