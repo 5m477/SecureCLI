@@ -18,16 +18,16 @@ SecureCLI is a comprehensive security analysis platform that provides unified se
 
 ### 🌟 Key Features
 
-- **🤖 AI-Powered Analysis**: GPT-4 and local model (DeepSeek) support for context-aware vulnerability detection
-- **🌍 Multi-Language Support**: Python, JavaScript/TypeScript, Java, C/C++, Rust, Ruby, Go, C#/.NET, Solidity, Vyper
-- **🔧 20+ Security Tools**: Bandit, Semgrep, ESLint, SpotBugs, Gosec, Slither, DevSkim, and more
-- **🔗 Smart Contract Security**: Specialized analysis for Ethereum, Vyper, and EVM-compatible contracts
-- **📊 Multiple Output Formats**: JSON, Markdown, CSV, SARIF reports with auto-save
-- **⚡ Fast & Scalable**: Parallel processing and intelligent caching
-- **🔄 CI/CD Integration**: GitHub Actions, GitLab CI, Jenkins ready
-- **📈 Enterprise Features**: CVSS scoring, vulnerability tracking, compliance reporting
+- ** AI-Powered Analysis**: GPT-4 and local model (DeepSeek) support for context-aware vulnerability detection
+- ** Multi-Language Support**: Python, JavaScript/TypeScript, Java, C/C++, Rust, Ruby, Go, C#/.NET, Solidity, Vyper
+- ** 20+ Security Tools**: Bandit, Semgrep, ESLint, SpotBugs, Gosec, Slither, DevSkim, and more
+- ** Smart Contract Security**: Specialized analysis for Ethereum, Vyper, and EVM-compatible contracts
+- ** Multiple Output Formats**: JSON, Markdown, CSV, SARIF reports with auto-save
+- ** Fast & Scalable**: Parallel processing and intelligent caching
+- ** CI/CD Integration**: GitHub Actions, GitLab CI, Jenkins ready
+- ** Enterprise Features**: CVSS scoring, vulnerability tracking, compliance reporting
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### Installation
 
@@ -111,12 +111,12 @@ ai local enable           # Enable local model
 ### Example Output
 
 ```
-🔍 SecureCLI Security Analysis Report
+ SecureCLI Security Analysis Report
 
-📁 Scanned: ./my-project (42 files)
-🕒 Duration: 23.4s
-🔧 Tools: bandit, semgrep, gosec, eslint, slither
-🤖 AI: GPT-4 (OpenAI API)
+ Scanned: ./my-project (42 files)
+ Duration: 23.4s
+ Tools: bandit, semgrep, gosec, eslint, slither
+ AI: GPT-4 (OpenAI API)
 
 📊 Summary:
   🔴 Critical: 2
@@ -219,7 +219,7 @@ python scripts/comprehensive-test.py
 python scripts/validate-tools.py
 ```
 
-## 🌍 Language-Specific Examples
+##  Language-Specific Examples
 
 ### Python Security Analysis
 ```bash
@@ -257,7 +257,7 @@ securecli scan backend/ --language java,python
 securecli scan frontend/ --language javascript --tools eslint,semgrep
 ```
 
-## ⚙️ Configuration
+##  Configuration
 
 ### Environment Variables
 
@@ -365,7 +365,7 @@ module.exports = {
 };
 ```
 
-## 📊 Reporting & Output Formats
+##  Reporting & Output Formats
 
 ### Auto-Save Reports
 
@@ -375,9 +375,9 @@ After running AI analysis with the `analyze` command, reports are **automaticall
 analyze ./src
 
 # Output:
-# ✅ Analysis report saved:
-#   📄 MARKDOWN: ./output/security-report.md
-#   📋 JSON: ./output/findings.json
+#  Analysis report saved:
+#    MARKDOWN: ./output/security-report.md
+#    JSON: ./output/findings.json
 ```
 
 ### Manual Report Generation
@@ -497,7 +497,7 @@ FINDING_001,bandit,B602,HIGH,app/utils.py,45,Command injection,CWE-78,8.1
 FINDING_002,semgrep,javascript.express.security.audit.express-session-secret.express-session-secret,MEDIUM,server.js,23,Hardcoded session secret,CWE-798,6.5
 ```
 
-## 🔄 CI/CD Integration
+##  CI/CD Integration
 
 ### GitHub Actions
 ```yaml
@@ -584,7 +584,7 @@ pipeline {
 }
 ```
 
-## 🧪 Testing & Validation
+##  Testing & Validation
 
 ### Comprehensive Test Suite
 ```bash
@@ -626,10 +626,9 @@ tests/samples/
 - **[AI Configuration](docs/AI_CONFIGURATION.md)** - AI integration setup (OpenAI, local models)
 - **[Smart Contract Security](docs/SMART_CONTRACT_SECURITY.md)** - Blockchain security analysis
 - **[Architecture](ARCHITECTURE.md)** - System design and architecture
-- **[API Reference](docs/api/)** - API documentation and integration guides
-- **[Contributing](CONTRIBUTING.md)** - Development and contribution guidelines
 
-## 🛡️ Security Features
+
+##  Security Features
 
 ### AI-Powered Vulnerability Detection
 - **Context-Aware Analysis**: Understands code purpose and business logic
@@ -662,16 +661,16 @@ tests/samples/
 - **Integration APIs**: REST APIs for enterprise integration
 - **Compliance Reporting**: Automated compliance documentation
 
-## 🤝 Contributing
+##  Contributing
 
 We welcome contributions from the security community! Ways to contribute:
 
-1. **🐛 Bug Reports**: Report issues and bugs
-2. **✨ Feature Requests**: Suggest new features and improvements
-3. **🔧 Tool Integration**: Add support for new security tools
-4. **🌍 Language Support**: Add new programming language analyzers
-5. **📖 Documentation**: Improve documentation and examples
-6. **🧪 Testing**: Add test cases and validation scenarios
+1. ** Bug Reports**: Report issues and bugs
+2. ** Feature Requests**: Suggest new features and improvements
+3. ** Tool Integration**: Add support for new security tools
+4. ** Language Support**: Add new programming language analyzers
+5. ** Documentation**: Improve documentation and examples
+6. ** Testing**: Add test cases and validation scenarios
 
 ### Development Setup
 ```bash
@@ -693,9 +692,8 @@ pytest tests/
 python scripts/validate-tools.py
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
 
-## 📈 Performance & Scalability
+##  Performance & Scalability
 
 ### Performance Optimization
 - **Parallel Processing**: Multi-threaded scanning
@@ -720,7 +718,7 @@ Large Enterprise Codebase (100k+ files):
 - Findings: ~1,200 security issues identified
 ```
 
-## 🔗 Integrations
+##  Integrations
 
 ### AI Providers
 - **OpenAI**: GPT-4, GPT-3.5 Turbo for cloud-based analysis
@@ -746,27 +744,27 @@ Large Enterprise Codebase (100k+ files):
 - **Build Tools**: Gradle, Maven, webpack, rollup
 - **Testing Frameworks**: Jest, pytest, JUnit, RSpec
 
-## 🆘 Support & Community
+##  Support & Community
 
 ### Getting Help
-- **📖 Documentation**: Comprehensive guides and examples
-- **🐛 Issues**: GitHub Issues for bug reports and feature requests
-- **💬 Discussions**: Community discussions and Q&A
-- **📧 Email**: Direct support for enterprise customers
+- ** Documentation**: Comprehensive guides and examples
+- ** Issues**: GitHub Issues for bug reports and feature requests
+- ** Discussions**: Community discussions and Q&A
+- ** Email**: Direct support for enterprise customers
 
 ### Community Resources
-- **🎓 Tutorials**: Step-by-step security analysis guides
-- **📝 Blog Posts**: Security insights and best practices
-- **🎥 Videos**: Demonstration videos and tutorials
-- **📊 Case Studies**: Real-world security analysis examples
+- ** Tutorials**: Step-by-step security analysis guides
+- ** Blog Posts**: Security insights and best practices
+- ** Videos**: Demonstration videos and tutorials
+- ** Case Studies**: Real-world security analysis examples
 
 ### Professional Services
-- **🏢 Enterprise Support**: 24/7 support for enterprise customers
-- **🎯 Custom Training**: Security analysis training programs
-- **🔧 Custom Development**: Tailored security solutions
-- **📋 Security Consulting**: Expert security assessment services
+- ** Enterprise Support**: 24/7 support for enterprise customers
+- ** Custom Training**: Security analysis training programs
+- ** Custom Development**: Tailored security solutions
+- ** Security Consulting**: Expert security assessment services
 
-## 📜 License
+##  License
 
 SecureCLI is released under the **MIT License**. See [LICENSE](LICENSE) file for details.
 
@@ -782,10 +780,12 @@ SecureCLI integrates with many excellent open-source security tools:
 - **[SpotBugs](https://github.com/spotbugs/spotbugs)** - Java static analyzer
 - **[Brakeman](https://github.com/presidentbeef/brakeman)** - Ruby on Rails security scanner
 
-Special thanks to all contributors and the security research community for making secure software development accessible to everyone.
+Special thanks to all future contributors and the security research community for making secure software development accessible to everyone.
+Reach out to me via email 5m477code@gmail.com or via X https://x.com/5m477
 
 ---
 
 <p align="center">
   <strong>🛡️ Secure your code. Protect your users. Build with confidence.</strong>
+
 </p>
