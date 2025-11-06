@@ -12,11 +12,11 @@
   Supporting 10+ programming languages with 20+ integrated security tools
 </p>
 
-## 🛡️ Overview
+##  Overview
 
 SecureCLI is a comprehensive security analysis platform that provides unified security scanning across multiple programming languages and frameworks. Built for modern development workflows, it integrates seamlessly with CI/CD pipelines and provides actionable security insights.
 
-### 🌟 Key Features
+###  Key Features
 
 - ** AI-Powered Analysis**: GPT-4 and local model (DeepSeek) support for context-aware vulnerability detection
 - ** Multi-Language Support**: Python, JavaScript/TypeScript, Java, C/C++, Rust, Ruby, Go, C#/.NET, Solidity, Vyper
@@ -789,3 +789,4 @@ Reach out to me via email 5m477code@gmail.com or via X https://x.com/5m477
   <strong>🛡️ Secure your code. Protect your users. Build with confidence.</strong>
 
 </p>
+
