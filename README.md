@@ -786,7 +786,8 @@ Reach out to me via email 5m477code@gmail.com or via X https://x.com/5m477
 ---
 
 <p align="center">
-  <strong>🛡️ Secure your code. Protect your users. Build with confidence.</strong>
+  <strong>Secure your code. Protect your users. Build with confidence.</strong>
 
 </p>
+
 
