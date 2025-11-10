@@ -415,12 +415,6 @@ class DependencyScannerModule(BaseModule):
             except Exception as e:
                 print(f"Error scanning package.json: {e}")
         
-        # TODO: Add other dependency scanners
-        # - Python: safety, pip-audit
-        # - Go: govulncheck
-        # - Rust: cargo audit
-        # - Java: mvn dependency:check
-        
         return findings
     
     def is_applicable(self, context: Dict[str, Any]) -> bool:
@@ -955,4 +949,5 @@ def create_scanner_modules():
     )
     modules.append(DependencyScannerModule(dependency_config))
     
+
     return modules
