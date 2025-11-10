@@ -598,27 +598,6 @@ securecli scan tests/samples/ --language python,javascript
 securecli scan large-project/ --benchmark --parallel 8
 ```
 
-### Sample Vulnerable Code
-The repository includes sample vulnerable code for testing:
-
-```
-tests/samples/
-├── python/
-│   ├── sql_injection.py
-│   ├── command_injection.py
-│   └── hardcoded_secrets.py
-├── javascript/
-│   ├── xss_vulnerability.js
-│   └── prototype_pollution.js
-├── java/
-│   ├── SQLInjection.java
-│   └── PathTraversal.java
-├── solidity/
-│   ├── Reentrancy.sol
-│   └── AccessControl.sol
-└── ...
-```
-
 ## 📚 Documentation
 
 - **[Installation Guide](INSTALLATION.md)** - Comprehensive setup instructions
@@ -789,5 +768,6 @@ Reach out to me via email 5m477code@gmail.com or via X https://x.com/5m477
   <strong>Secure your code. Protect your users. Build with confidence.</strong>
 
 </p>
+
 
 
